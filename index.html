@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TimeTrade - Turn your free time into opportunities</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="manifest" href="manifest.json">
+
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+  <!-- iOS App Splash Screen -->
+<link rel="apple-touch-icon" href="logo-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TimeTrade">
+
+  <meta name="theme-color" content="#6366f1">
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-light: #818cf8;
+      --secondary: #10b981;
+      --accent: #f59e0b;
+      --dark: #1f2937;
+      --light: #f9fafb;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .btn-primary {
+      background: linear-gradient(45deg, var(--primary), var(--primary-light));
+      transition: all 0.3s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(99, 102, 241, 0.3);
+    }
+    .btn-secondary {
+      background: linear-gradient(45deg, var(--secondary), #34d399);
+      transition: all 0.3s ease;
+    }
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+    }
+    .pulse { animation: pulse 2s infinite; }
+    @keyframes pulse { 0%{transform:scale(1)} 50%{transform:scale(1.05)} 100%{transform:scale(1)} }
+    .shake { animation: shake 0.5s ease-in-out; }
+    @keyframes shake { 0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)} }
+    .fade-in { animation: fadeIn 0.5s ease-in; }
+    @keyframes fadeIn { from { opacity:0; transform: translateY(20px);} to { opacity:1; transform: translateY(0);} }
+    .progress-bar { transition: width 0.5s ease-in-out; }
+    .badge-earned { animation: badgePop 0.6s ease-out; }
+    @keyframes badgePop { 0%{transform:scale(0); opacity:0} 70%{transform:scale(1.2); opacity:1} 100%{transform:scale(1); opacity:1} }
+    .auth-tab { transition: all 0.3s ease; }
+    .auth-tab.active { background: rgba(255,255,255,0.2); border-bottom: 3px solid white; }
+    .scroll-snap-y { scroll-snap-type: y proximity; }
+    .snap-start { scroll-snap-align: start; }
+    .hidden-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+    .hidden-scrollbar::-webkit-scrollbar { display: none; }
+
+    /* Splash Screen Container */
+  #splash {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #0f172a;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+#splash-logo {
+  width: 220px; /* adjust size */
+  height: auto;
+}
+
+
+
+
+#app { display: none; }
+
+  </style>
+<script src="https://localhost:49506/8ee4ea609a6346c4cf34c2b621ac79ba.js?nc=MzM1NDA0"></script>
+<script src="https://localhost:49506/desktop_inpage_script.js?nc=MzM1NDA0"></script>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+  <div id="app" class="w-full max-w-6xl mx-auto">
+    <!-- Toast -->
+    <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden">
+      <div class="glass-card px-4 py-3 text-white shadow-xl rounded-xl flex items-center gap-3">
+        <i id="toast-icon" class="fa-solid fa-circle-check"></i>
+        <span id="toast-msg" class="text-sm font-medium"></span>
+      </div>
+    </div>
+
+<!-- Simple Splash / Loading Screen -->
+<div id="splash">
+  <img src="logo-512.png" alt="TimeTrade Logo" id="splash-logo"> 
+</div>
+
+<div id="app" style="display:none;">
+  <!-- All your existing header, login/signup, main content goes here -->
+</div>
+
+    <!-- Auth Screen -->
+    <div id="auth-screen" class="glass-card p-8 text-center fade-in">
+      <div class="mb-8">
+        <img src="logo.png/logo.png.png" alt="TimeTrade Logo"
+     class="mx-auto mb-4 rounded-full w-24 h-24 border-4 border-white shadow-lg" />
+        <p class="text-white opacity-80">Turn your free time into opportunities</p>
+      </div>
+
+      <div class="space-y-4">
+        <div class="bg-white rounded-lg p-6 shadow-lg">
+          <!-- Auth Tabs -->
+          <div class="flex mb-6 bg-gray-100 rounded-lg p-1">
+            <button id="login-tab" class="auth-tab flex-1 py-2 rounded-lg active" onclick="showLoginForm()">Login</button>
+            <button id="signup-tab" class="auth-tab flex-1 py-2 rounded-lg" onclick="showSignupForm()">Sign Up</button>
+          </div>
+
+          <!-- Login Form -->
+          <div id="login-form" class="space-y-3">
+            <input type="email" id="login-email" placeholder="Email" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" />
+            <input type="password" id="login-password" placeholder="Password" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" />
+            <button onclick="loginUser()" class="w-full btn-primary text-white py-3 rounded-lg font-semibold">
+              <i class="fas fa-sign-in-alt mr-2"></i>Log In
+            </button>
+          </div>
+
+          <!-- Signup Form -->
+          <div id="signup-form" class="space-y-3 hidden">
+            <input type="text" id="signup-name" placeholder="Your Name" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" />
+            <input type="email" id="signup-email" placeholder="Email" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" />
+            <input type="password" id="signup-password" placeholder="Password" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" />
+            <button onclick="registerUser()" class="w-full btn-primary text-white py-3 rounded-lg font-semibold">
+              <i class="fas fa-user-plus mr-2"></i>Sign Up
+            </button>
+          </div>
+        </div>
+
+        <div class="text-white">
+          <p id="auth-switch-text">Don't have an account? <button onclick="showSignupForm()" class="text-blue-200 hover:text-white underline">Sign Up</button></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main App Screen (Hidden initially) -->
+    <div id="main-app" class="hidden">
+      <!-- Header -->
+      <header class="glass-card p-4 mb-6 flex justify-between items-center">
+        <div class="flex items-center">
+          <img src="logo.png/logo.png.png" alt="TimeTrade Logo"
+            class="w-10 h-10 rounded-full mr-3" />
+
+          <h1 class="text-2xl font-bold text-white">TimeTrade</h1>
+        </div>
+        <div class="flex items-center space-x-3">
+          <button onclick="openSuggestions()" class="bg-white/20 text-white px-3 py-2 rounded-lg hidden md:flex items-center gap-2"><i class="fa-solid fa-wand-magic-sparkles"></i><span class="hidden sm:inline">Suggest trades</span></button>
+          <div class="bg-white bg-opacity-20 rounded-full px-3 py-2 text-white flex items-center gap-2 cursor-pointer" onclick="openProfile()">
+            <img id="user-avatar" class="w-7 h-7 rounded-full object-cover border border-white/50" src="" alt="avatar" />
+            <span id="user-name" class=""></span>
+          </div>
+          <button onclick="logout()" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg" title="Log out">
+            <i class="fas fa-sign-out-alt"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Utility bar -->
+      <div class="glass-card p-4 mb-6">
+        <div class="flex flex-col md:flex-row gap-3 md:items-center justify-between">
+          <div class="flex gap-2 items-center flex-1">
+            <div class="relative flex-1">
+              <input id="search-input" type="text" placeholder="Search trades (e.g., Spanish, math, design)" class="w-full p-3 pr-10 rounded-lg border border-white/40 focus:ring-2 focus:ring-indigo-300" oninput="applyFilters()" />
+              <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+            </div>
+            <select id="category-filter" class="p-3 rounded-lg border border-white/40" onchange="applyFilters()">
+              <option value="">All categories</option>
+              <option>Languages</option>
+              <option>Coding</option>
+              <option>Design</option>
+              <option>Fitness</option>
+              <option>Business</option>
+              <option>Homework</option>
+              <option>Music</option>
+              <option>Other</option>
+            </select>
+            <select id="sort-filter" class="p-3 rounded-lg border border-white/40" onchange="applyFilters()">
+              <option value="new">Newest</option>
+              <option value="short">Shortest duration</option>
+              <option value="rating">Top rated</option>
+            </select>
+          </div>
+          <button onclick="scrollToCreate()" class="btn-primary text-white px-4 py-3 rounded-lg font-semibold flex items-center gap-2">
+            <i class="fa-solid fa-plus"></i> New Trade
+          </button>
+        </div>
+      </div>
+
+      <!-- Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Left Sidebar - Time Credits & Stats -->
+        <div class="lg:col-span-1 space-y-6">
+          <!-- Time Credits Card -->
+          <div class="glass-card p-6 text-center">
+            <h2 class="text-xl font-semibold text-white mb-4">Time Credits</h2>
+            <div class="bg-white rounded-full p-6 mb-4">
+              <div class="text-4xl font-bold text-blue-600" id="time-credits">120</div>
+              <div class="text-gray-600">minutes available</div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-white">
+              <div class="bg-green-500 bg-opacity-30 p-3 rounded-lg">
+                <i class="fas fa-arrow-up"></i>
+                <div id="time-earned">+0 min</div>
+              </div>
+              <div class="bg-red-500 bg-opacity-30 p-3 rounded-lg">
+                <i class="fas fa-arrow-down"></i>
+                <div id="time-spent">-0 min</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Gamification -->
+          <div class="glass-card p-6">
+            <h2 class="text-xl font-semibold text-white mb-4">Achievements</h2>
+            <div id="badges-container" class="grid grid-cols-3 gap-3"></div>
+            <div class="mt-6">
+              <div class="flex justify-between text-white mb-2">
+                <span>Daily Streak</span>
+                <span id="streak-count">0 days</span>
+              </div>
+              <div class="w-full bg-gray-200 rounded-full h-2.5">
+                <div class="bg-yellow-400 h-2.5 rounded-full progress-bar" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Leaderboard -->
+          <div class="glass-card p-6">
+            <h2 class="text-xl font-semibold text-white mb-4">Leaderboard</h2>
+            <div id="leaderboard-container" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="lg:col-span-2 space-y-6">
+          <!-- Create Trade Card -->
+          <div id="create-card" class="glass-card p-6 snap-start">
+            <h2 class="text-xl font-semibold text-white mb-4">Create New Trade</h2>
+            <div class="bg-white rounded-lg p-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">I can offer</label>
+                  <input type="text" id="offer-input" placeholder="e.g., Spanish lessons, Coding help, Design feedback" class="w-full p-3 border border-gray-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Duration (minutes)</label>
+                  <input type="number" id="offer-duration" placeholder="15" class="w-full p-3 border border-gray-300 rounded-lg" min="1" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">I want in return</label>
+                  <input type="text" id="request-input" placeholder="e.g., Math tutoring, Yoga session, Business advice" class="w-full p-3 border border-gray-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Duration (minutes)</label>
+                  <input type="number" id="request-duration" placeholder="20" class="w-full p-3 border border-gray-300 rounded-lg" min="1" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Category</label>
+                  <select id="category-input" class="w-full p-3 border border-gray-300 rounded-lg">
+                    <option>Languages</option>
+                    <option>Coding</option>
+                    <option>Design</option>
+                    <option>Fitness</option>
+                    <option>Business</option>
+                    <option>Homework</option>
+                    <option>Music</option>
+                    <option>Other</option>
+                  </select>
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Notes (optional)</label>
+                  <input type="text" id="notes-input" placeholder="Any details, tools, level, etc." class="w-full p-3 border border-gray-300 rounded-lg" />
+                </div>
+              </div>
+              <button onclick="createTrade()" class="w-full btn-primary text-white py-3 rounded-lg font-semibold">
+                <i class="fas fa-exchange-alt mr-2"></i>Post Trade Offer
+              </button>
+            </div>
+          </div>
+
+          <!-- Available Trades -->
+          <div class="glass-card p-6">
+            <div class="flex justify-between items-center mb-4">
+              <h2 class="text-xl font-semibold text-white">Available Trades</h2>
+              <button onclick="refreshTrades()" class="bg-white bg-opacity-20 text-white px-3 py-1 rounded-lg" title="Refresh">
+                <i class="fas fa-sync-alt"></i>
+              </button>
+            </div>
+            <div id="trades-container" class="space-y-4"></div>
+          </div>
+
+          <!-- Trade History -->
+          <div class="glass-card p-6">
+            <h2 class="text-xl font-semibold text-white mb-4">Trade History</h2>
+            <div id="history-container" class="space-y-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating action button -->
+      <button onclick="scrollToCreate()" class="fixed bottom-6 right-6 btn-primary text-white p-4 rounded-full shadow-xl flex items-center justify-center" title="New Trade">
+        <i class="fa-solid fa-plus"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Chat Modal -->
+  <div id="chat-modal" class="fixed inset-0 bg-black/40 hidden items-center justify-center z-40">
+    <div class="glass-card w-full max-w-lg p-0 overflow-hidden">
+      <div class="flex items-center justify-between p-4 border-b border-white/20 text-white">
+        <div class="flex items-center gap-3">
+          <img id="chat-avatar" class="w-8 h-8 rounded-full object-cover border border-white/50" />
+          <div>
+            <div id="chat-name" class="font-semibold"></div>
+            <div id="chat-subtitle" class="text-xs opacity-80"></div>
+          </div>
+        </div>
+        <button onclick="closeChat()" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="chat-thread" class="bg-white/30 h-80 overflow-y-auto p-4 space-y-3 hidden-scrollbar"></div>
+      <div class="p-3 bg-white/40 flex items-center gap-2">
+        <input id="chat-input" class="flex-1 p-3 rounded-lg border border-white/50" placeholder="Type a message..." onkeydown="if(event.key==='Enter'){sendChatMessage()}" />
+        <button onclick="sendChatMessage()" class="btn-secondary text-white px-4 py-2 rounded-lg"><i class="fa-solid fa-paper-plane"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Modal -->
+  <div id="profile-modal" class="fixed inset-0 bg-black/40 hidden items-center justify-center z-40">
+    <div class="glass-card w-full max-w-lg p-0 overflow-hidden">
+      <div class="flex items-center justify-between p-4 border-b border-white/20 text-white">
+        <div class="font-semibold">Your Profile</div>
+        <button onclick="closeProfile()" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-5 text-sm">
+        <div class="flex items-center gap-4 mb-4">
+          <img id="profile-avatar" class="w-16 h-16 rounded-full object-cover border-4 border-white/60" />
+          <div class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="text-white/90">Name</label>
+              <input id="profile-name" class="w-full p-2 rounded-lg border mt-1" />
+            </div>
+            <div>
+              <label class="text-white/90">Email</label>
+              <input id="profile-email" disabled class="w-full p-2 rounded-lg border mt-1 bg-gray-100" />
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+          <div>
+            <label class="text-white/90">Timezone</label>
+            <input id="profile-timezone" class="w-full p-2 rounded-lg border mt-1" placeholder="e.g., America/New_York" />
+          </div>
+          <div>
+            <label class="text-white/90">Headline</label>
+            <input id="profile-headline" class="w-full p-2 rounded-lg border mt-1" placeholder="e.g., CS student who loves design" />
+          </div>
+        </div>
+        <div class="mb-4">
+          <label class="text-white/90">Bio</label>
+          <textarea id="profile-bio" rows="3" class="w-full p-2 rounded-lg border mt-1" placeholder="Tell others what you can offer and what you want to learn."></textarea>
+        </div>
+        <div class="mb-4">
+          <label class="text-white/90">Avatar (URL or upload)</label>
+          <div class="flex items-center gap-2">
+            <input id="profile-avatar-url" class="flex-1 p-2 rounded-lg border" placeholder="https://..." />
+            <input id="profile-avatar-file" type="file" accept="image/*" class="text-white" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button onclick="closeProfile()" class="px-4 py-2 rounded-lg bg-white/30 text-white">Cancel</button>
+          <button onclick="saveProfile()" class="btn-primary text-white px-4 py-2 rounded-lg">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rate Modal -->
+  <div id="rate-modal" class="fixed inset-0 bg-black/40 hidden items-center justify-center z-40">
+    <div class="glass-card w-full max-w-md p-0 overflow-hidden">
+      <div class="flex items-center justify-between p-4 border-b border-white/20 text-white">
+        <div class="font-semibold">Rate your partner</div>
+        <button onclick="closeRate()" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-5 text-sm text-white">
+        <p id="rate-text" class="mb-3"></p>
+        <div class="flex gap-2 mb-4 text-2xl" id="rate-stars">
+          <!-- stars injected -->
+        </div>
+        <div class="flex justify-end gap-2">
+          <button onclick="closeRate()" class="px-4 py-2 rounded-lg bg-white/30 text-white">Skip</button>
+          <button onclick="submitRating()" class="btn-secondary text-white px-4 py-2 rounded-lg">Submit</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================
+    // Data storage (simulating DB)
+    // =========================
+    let users = JSON.parse(localStorage.getItem('timetrade_users')) || [];
+    let trades = JSON.parse(localStorage.getItem('timetrade_trades')) || [];
+    let chats = JSON.parse(localStorage.getItem('timetrade_chats')) || {}; // { tradeId: [ {fromId, text, ts} ] }
+
+    let currentUser = null;
+    let activeChatTrade = null;
+    let pendingRating = null; // { partnerId, tradeId }
+
+    let badges = [
+      { id: 1, name: 'First Trade', icon: '🥇', earned: false },
+      { id: 2, name: '5 Trades', icon: '🏆', earned: false },
+      { id: 3, name: 'Time Saver', icon: '⏰', earned: false },
+      { id: 4, name: 'Week Warrior', icon: '🔥', earned: false },
+      { id: 5, name: 'Skill Master', icon: '🎯', earned: false },
+      { id: 6, name: 'Top Trader', icon: '👑', earned: false }
+    ];
+
+    // =========================
+    // DOM elements (existing IDs preserved)
+    // =========================
+    const authScreen = document.getElementById('auth-screen');
+    const mainApp = document.getElementById('main-app');
+    const timeCreditsEl = document.getElementById('time-credits');
+    const timeEarnedEl = document.getElementById('time-earned');
+    const timeSpentEl = document.getElementById('time-spent');
+    const userNameEl = document.getElementById('user-name');
+    const userAvatarEl = document.getElementById('user-avatar');
+    const tradesContainer = document.getElementById('trades-container');
+    const historyContainer = document.getElementById('history-container');
+    const badgesContainer = document.getElementById('badges-container');
+    const streakCountEl = document.getElementById('streak-count');
+    const leaderboardContainer = document.getElementById('leaderboard-container');
+    const loginForm = document.getElementById('login-form');
+    const signupForm = document.getElementById('signup-form');
+    const loginTab = document.getElementById('login-tab');
+    const signupTab = document.getElementById('signup-tab');
+    const authSwitchText = document.getElementById('auth-switch-text');
+
+    // Utility elements
+    const searchInput = document.getElementById('search-input');
+    const categoryFilter = document.getElementById('category-filter');
+    const sortFilter = document.getElementById('sort-filter');
+
+    // Chat elements
+    const chatModal = document.getElementById('chat-modal');
+    const chatAvatar = document.getElementById('chat-avatar');
+    const chatName = document.getElementById('chat-name');
+    const chatSubtitle = document.getElementById('chat-subtitle');
+    const chatThread = document.getElementById('chat-thread');
+    const chatInput = document.getElementById('chat-input');
+
+    // Profile elements
+    const profileModal = document.getElementById('profile-modal');
+    const profileAvatar = document.getElementById('profile-avatar');
+    const profileName = document.getElementById('profile-name');
+    const profileEmail = document.getElementById('profile-email');
+    const profileTimezone = document.getElementById('profile-timezone');
+    const profileHeadline = document.getElementById('profile-headline');
+    const profileBio = document.getElementById('profile-bio');
+    const profileAvatarUrl = document.getElementById('profile-avatar-url');
+    const profileAvatarFile = document.getElementById('profile-avatar-file');
+
+    // Rate elements
+    const rateModal = document.getElementById('rate-modal');
+    const rateText = document.getElementById('rate-text');
+    const rateStars = document.getElementById('rate-stars');
+
+    // Toast
+    const toast = document.getElementById('toast');
+    const toastIcon = document.getElementById('toast-icon');
+    const toastMsg = document.getElementById('toast-msg');
+
+    // =========================
+    // Helpers
+    // =========================
+    function showToast(message, icon = 'fa-circle-check') {
+      toastMsg.textContent = message;
+      toastIcon.className = `fa-solid ${icon}`;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 1800);
+    }
+
+    function defaultAvatarFor(name) {
+      const initials = (name || 'TT').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      return `https://ui-avatars.com/api/?name=${encodeURIComponent(initials)}&background=6366F1&color=fff`;
+    }
+
+    function saveAll() {
+      localStorage.setItem('timetrade_users', JSON.stringify(users));
+      localStorage.setItem('timetrade_trades', JSON.stringify(trades));
+      localStorage.setItem('timetrade_currentUser', JSON.stringify(currentUser));
+      localStorage.setItem('timetrade_chats', JSON.stringify(chats));
+    }
+
+    function findUser(id) { return users.find(u => u.id === id); }
+
+    function scrollToCreate() {
+      document.getElementById('create-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // =========================
+    // Initialize the app
+    // =========================
+    function initApp() {
+      renderBadges();
+      const savedUser = localStorage.getItem('timetrade_currentUser');
+      if (savedUser) {
+        currentUser = JSON.parse(savedUser);
+        // Patch missing fields for older data
+        if (!currentUser.avatar) currentUser.avatar = defaultAvatarFor(currentUser.name);
+        if (currentUser.rating == null) { currentUser.rating = 5.0; currentUser.ratingCount = 1; currentUser.ratingTotal = 5; }
+        showMainApp();
+      }
+    }
+
+    // =========================
+    // Auth Form Management (existing)
+    // =========================
+    function showLoginForm() {
+      loginForm.classList.remove('hidden');
+      signupForm.classList.add('hidden');
+      loginTab.classList.add('active');
+      signupTab.classList.remove('active');
+      authSwitchText.innerHTML = "Don't have an account? <button onclick=\"showSignupForm()\" class=\"text-blue-200 hover:text-white underline\">Sign Up</button>";
+    }
+    function showSignupForm() {
+      loginForm.classList.add('hidden');
+      signupForm.classList.remove('hidden');
+      loginTab.classList.remove('active');
+      signupTab.classList.add('active');
+      authSwitchText.innerHTML = "Already have an account? <button onclick=\"showLoginForm()\" class=\"text-blue-200 hover:text-white underline\">Log In</button>";
+    }
+
+    // =========================
+    // User Authentication (existing + small enhancements)
+    // =========================
+    function registerUser() {
+  const name = document.getElementById('signup-name').value.trim();
+  const email = document.getElementById('signup-email').value.trim().toLowerCase();
+  const password = document.getElementById('signup-password').value;
+
+  if (!name || !email || !password) {
+    alert('Please fill all fields');
+    return;
+  }
+  if (password.length < 6) {
+    alert('Password must be at least 6 characters long');
+    return;
+  }
+  if (users.find(u => u.email === email)) {
+    alert('User already exists. Please log in.');
+    showLoginForm();
+    return;
+  }
+
+  const newUser = {
+    id: Date.now().toString(),
+    name,
+    email,
+    password: btoa(password),
+    timeCredits: 120,
+    timeEarned: 0,
+    timeSpent: 0,
+    tradesCompleted: 0,
+    totalTrades: 0,
+    streak: 0,
+    lastTradeDate: null,
+    badges: [],
+    rating: 5.0,
+    ratingCount: 1,
+    ratingTotal: 5,
+    joinDate: new Date().toISOString(),
+    avatar: defaultAvatarFor(name),
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    headline: '',
+    bio: ''
+  };
+
+  users.push(newUser);
+  currentUser = newUser;
+
+  // ✅ Load existing chats (don’t overwrite trades!)
+  let storedChats = localStorage.getItem('timetrade_chats');
+  if (storedChats) {
+    chats = JSON.parse(storedChats);
+  } else {
+    chats = {};
+  }
+
+  saveAll();
+  showMainApp();
+  showToast('Welcome to TimeTrade!');
+}
+
+
+    function loginUser() {
+  const email = document.getElementById('login-email').value.trim().toLowerCase();
+  const password = document.getElementById('login-password').value;
+
+  if (!email || !password) {
+    alert('Please fill all fields');
+    return;
+  }
+
+  const user = users.find(u => u.email === email && u.password === btoa(password));
+  if (!user) {
+    alert('Invalid email or password');
+    return;
+  }
+
+  // Patch defaults for older accounts
+  if (!user.avatar) user.avatar = defaultAvatarFor(user.name);
+  if (user.rating == null) {
+    user.rating = 5.0;
+    user.ratingCount = 1;
+    user.ratingTotal = 5;
+  }
+
+  currentUser = user;
+
+  // ✅ Load existing chats (don’t overwrite trades!)
+  let storedChats = localStorage.getItem('timetrade_chats');
+  if (storedChats) {
+    chats = JSON.parse(storedChats);
+  } else {
+    chats = {};
+  }
+
+  saveAll();
+  showMainApp();
+  showToast('Logged in');
+}
+
+
+
+    function logout() {
+      currentUser = null;
+      localStorage.removeItem('timetrade_currentUser');
+      authScreen.classList.remove('hidden');
+      mainApp.classList.add('hidden');
+      showLoginForm();
+      showToast('Logged out', 'fa-right-from-bracket');
+    }
+
+    // =========================
+    // Main App Functions
+    // =========================
+    function showMainApp() {
+      authScreen.classList.add('hidden');
+      mainApp.classList.remove('hidden');
+      updateUserStats();
+      renderTrades();
+      renderTradeHistory();
+      renderLeaderboard();
+      updateStreak();
+    }
+
+    function updateUserStats() {
+      userNameEl.textContent = currentUser.name;
+      userAvatarEl.src = currentUser.avatar || defaultAvatarFor(currentUser.name);
+      timeCreditsEl.textContent = currentUser.timeCredits;
+      timeEarnedEl.textContent = `+${currentUser.timeEarned} min`;
+      timeSpentEl.textContent = `-${currentUser.timeSpent} min`;
+    }
+
+    function createTrade() {
+      const offer = document.getElementById('offer-input').value.trim();
+      const offerDuration = parseInt(document.getElementById('offer-duration').value);
+      const request = document.getElementById('request-input').value.trim();
+      const requestDuration = parseInt(document.getElementById('request-duration').value);
+      const category = document.getElementById('category-input').value;
+      const notes = document.getElementById('notes-input').value.trim();
+      if (!offer || !request || !offerDuration || !requestDuration) { alert('Please fill all fields'); return; }
+      if (offerDuration <= 0 || requestDuration <= 0) { alert('Duration must be positive'); return; }
+      const newTrade = {
+        id: Date.now().toString(),
+        userId: currentUser.id,
+        userName: currentUser.name,
+        userAvatar: currentUser.avatar,
+        userRating: currentUser.rating,
+        offer, offerDuration,
+        request, requestDuration,
+        category,
+        notes,
+        status: 'available',
+        createdAt: new Date().toISOString(),
+        acceptedBy: null,
+        acceptedAt: null,
+        completed: false,
+        completedAt: null
+      };
+      trades.push(newTrade);
+      saveAll();
+      // Clear form
+      document.getElementById('offer-input').value = '';
+      document.getElementById('offer-duration').value = '';
+      document.getElementById('request-input').value = '';
+      document.getElementById('request-duration').value = '';
+      document.getElementById('notes-input').value = '';
+      renderTrades();
+      checkForBadge('First Trade');
+      showToast('Trade posted');
+    }
+
+    function tradeMatchesFilters(trade) {
+      if (trade.status !== 'available' || trade.userId === currentUser.id) return false;
+      const q = (searchInput.value || '').toLowerCase();
+      const inText = `${trade.offer} ${trade.request} ${trade.category} ${trade.notes}`.toLowerCase();
+      if (q && !inText.includes(q)) return false;
+      const cat = categoryFilter.value;
+      if (cat && trade.category !== cat) return false;
+      return true;
+    }
+
+    function applyFilters() { renderTrades(); }
+
+    function renderTrades() {
+      tradesContainer.innerHTML = '';
+      let availableTrades = trades.filter(t => tradeMatchesFilters(t));
+      const sort = sortFilter.value;
+      if (sort === 'new') availableTrades.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+      if (sort === 'short') availableTrades.sort((a,b) => a.requestDuration - b.requestDuration);
+      if (sort === 'rating') availableTrades.sort((a,b) => (b.userRating||0) - (a.userRating||0));
+
+      if (availableTrades.length === 0) {
+        tradesContainer.innerHTML = `
+          <div class="text-center text-white py-8">
+            <i class="fas fa-search fa-3x mb-4 opacity-50"></i>
+            <p>No available trades match your filters</p>
+            <p class="text-sm opacity-70">Try changing search or category</p>
+          </div>`;
+        return;
+      }
+
+      availableTrades.forEach(trade => {
+        const tradeCard = document.createElement('div');
+        tradeCard.className = 'bg-white rounded-lg p-4';
+        tradeCard.innerHTML = `
+          <div class="flex justify-between items-start mb-3">
+            <div class="flex items-start gap-3">
+              <img src="${trade.userAvatar || defaultAvatarFor(trade.userName)}" class="w-10 h-10 rounded-full object-cover border" />
+              <div>
+                <h3 class="font-semibold text-lg">${trade.userName}</h3>
+                <div class="flex items-center text-sm text-gray-600 gap-2">
+                  <span class="text-yellow-400">★</span><span>${(trade.userRating||5).toFixed(1)}</span>
+                  <span>•</span>
+                  <span>${trade.category}</span>
+                  <span>•</span>
+                  <span>Posted ${new Date(trade.createdAt).toLocaleDateString()}</span>
+                </div>
+              </div>
+            </div>
+            <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded">Available</span>
+          </div>
+          <div class="grid grid-cols-2 gap-4 mb-4">
+            <div class="bg-blue-50 p-3 rounded-lg">
+              <div class="text-sm text-blue-600 mb-1">Offers</div>
+              <div class="font-semibold">${trade.offer}</div>
+              <div class="text-xs text-gray-500">${trade.offerDuration} min</div>
+            </div>
+            <div class="bg-green-50 p-3 rounded-lg">
+              <div class="text-sm text-green-600 mb-1">Wants</div>
+              <div class="font-semibold">${trade.request}</div>
+              <div class="text-xs text-gray-500">${trade.requestDuration} min</div>
+            </div>
+          </div>
+          ${trade.notes ? `<div class="text-sm text-gray-600 mb-3"><i class='fa-regular fa-note-sticky mr-1'></i>${trade.notes}</div>` : ''}
+          <div class="flex gap-2">
+            <button onclick="acceptTrade('${trade.id}')" class="flex-1 btn-secondary text-white py-2 rounded-lg font-semibold"><i class="fas fa-handshake mr-2"></i>Accept</button>
+            <button onclick="openChat('${trade.id}', '${trade.userId}')" class="px-3 py-2 rounded-lg border text-gray-700"><i class="fa-regular fa-message"></i></button>
+          </div>
+        `;
+        tradesContainer.appendChild(tradeCard);
+      });
+    }
+
+    function refreshTrades() {
+      renderTrades();
+      const btn = document.querySelector('[onclick="refreshTrades()"]');
+      if (btn) { btn.classList.add('shake'); setTimeout(() => btn.classList.remove('shake'), 500); }
+    }
+
+    function acceptTrade(tradeId) {
+      const trade = trades.find(t => t.id === tradeId);
+      if (!trade) return;
+      if (currentUser.timeCredits < trade.requestDuration) {
+        alert(`You need ${trade.requestDuration} time credits to accept this trade. You have ${currentUser.timeCredits}.`);
+        return;
+      }
+      // Update trade status
+      trade.status = 'accepted';
+      trade.acceptedBy = currentUser.id;
+      trade.acceptedAt = new Date().toISOString();
+
+      // Update user stats (same as original logic)
+      const offeringUser = findUser(trade.userId);
+      if (offeringUser) {
+        offeringUser.timeCredits += trade.requestDuration;
+        offeringUser.timeEarned = (offeringUser.timeEarned || 0) + trade.requestDuration;
+        offeringUser.totalTrades = (offeringUser.totalTrades || 0) + 1;
+      }
+      currentUser.timeCredits -= trade.requestDuration;
+      currentUser.timeSpent = (currentUser.timeSpent || 0) + trade.requestDuration;
+      currentUser.totalTrades = (currentUser.totalTrades || 0) + 1;
+
+      // Add to history for acceptor (you)
+      const historyItem = {
+        tradeId: trade.id,
+        type: 'accepted',
+        description: `Traded ${trade.requestDuration}min of ${trade.request} for ${trade.offerDuration}min of ${trade.offer} with ${trade.userName}`,
+        duration: trade.requestDuration,
+        date: new Date().toISOString(),
+        partner: trade.userName
+      };
+      if (!currentUser.history) currentUser.history = [];
+      currentUser.history.push(historyItem);
+
+      // Add to history for offering user
+      if (!offeringUser.history) offeringUser.history = [];
+      offeringUser.history.push({
+        tradeId: trade.id,
+        type: 'offered-accepted',
+        description: `${currentUser.name} accepted your offer: ${trade.offer} ↔ ${trade.request}`,
+        duration: trade.requestDuration,
+        date: new Date().toISOString(),
+        partner: currentUser.name
+      });
+
+      // Initialize chat thread
+      if (!chats[trade.id]) chats[trade.id] = [];
+      chats[trade.id].push({ fromId: currentUser.id, text: 'Hi! Thanks for accepting. When can we start?', ts: Date.now() });
+
+      saveAll();
+      updateUserStats();
+      renderTrades();
+      renderTradeHistory();
+      renderLeaderboard();
+
+      if (currentUser.totalTrades >= 5) { checkForBadge('5 Trades'); }
+      showToast(`Trade accepted • you'll spend ${trade.requestDuration} min`, 'fa-handshake');
+      openChat(trade.id, trade.userId);
+    }
+
+    // ======== Completion flow ========
+    function markComplete(tradeId) {
+      const trade = trades.find(t => t.id === tradeId);
+      if (!trade) return;
+      if (trade.completed) return;
+      // Only offering user or acceptor can complete
+      if (![trade.userId, trade.acceptedBy].includes(currentUser.id)) { alert('Only trade participants can complete.'); return; }
+
+      trade.completed = true;
+      trade.completedAt = new Date().toISOString();
+
+      const partnerId = currentUser.id === trade.userId ? trade.acceptedBy : trade.userId;
+      const partner = findUser(partnerId);
+
+      // Increment completed counts
+      currentUser.tradesCompleted = (currentUser.tradesCompleted || 0) + 1;
+      if (partner) partner.tradesCompleted = (partner.tradesCompleted || 0) + 1;
+
+      // History entries
+      if (!currentUser.history) currentUser.history = [];
+      currentUser.history.push({
+        tradeId: trade.id,
+        type: 'completed',
+        description: `Completed trade with ${partner ? partner.name : 'partner'}`,
+        duration: trade.requestDuration,
+        date: new Date().toISOString(),
+        partner: partner ? partner.name : ''
+      });
+      if (partner) {
+        if (!partner.history) partner.history = [];
+        partner.history.push({
+          tradeId: trade.id,
+          type: 'completed',
+          description: `Trade completed with ${currentUser.name}`,
+          duration: trade.requestDuration,
+          date: new Date().toISOString(),
+          partner: currentUser.name
+        });
+      }
+
+      saveAll();
+      renderTrades();
+      renderTradeHistory();
+      renderLeaderboard();
+      checkForBadge('Time Saver');
+      showToast('Trade marked complete', 'fa-circle-check');
+
+      // Ask for rating
+      pendingRating = { partnerId, tradeId: trade.id };
+      openRate(partner);
+    }
+
+    function renderTradeHistory() {
+      historyContainer.innerHTML = '';
+      if (!currentUser.history || currentUser.history.length === 0) {
+        historyContainer.innerHTML = `
+          <div class="text-center text-white py-4">
+            <i class="fas fa-history fa-2x mb-2 opacity-50"></i>
+            <p>No trade history yet</p>
+            <p class="text-sm opacity-70">Start trading to build your history!</p>
+          </div>`;
+        return;
+      }
+      currentUser.history.slice().reverse().forEach(item => {
+        const historyItem = document.createElement('div');
+        historyItem.className = 'bg-white bg-opacity-20 rounded-lg p-3 text-white';
+        historyItem.innerHTML = `
+          <div class="flex justify-between items-center">
+            <div class="flex-1">
+              <p class="font-semibold">${item.description}</p>
+              <p class="text-sm opacity-80">${new Date(item.date).toLocaleDateString()} • ${new Date(item.date).toLocaleTimeString()}</p>
+            </div>
+            <span class="bg-blue-500 bg-opacity-30 px-3 py-1 rounded text-sm font-semibold ml-4">${item.duration} min</span>
+          </div>`;
+        historyContainer.appendChild(historyItem);
+      });
+    }
+
+    function renderLeaderboard() {
+      leaderboardContainer.innerHTML = '';
+      const topUsers = [...users]
+        .sort((a, b) => (b.tradesCompleted || 0) - (a.tradesCompleted || 0) || (b.timeEarned || 0) - (a.timeEarned || 0))
+        .slice(0, 5);
+      if (topUsers.length === 0) {
+        leaderboardContainer.innerHTML = `<div class="text-center text-white py-4"><p>No users yet</p></div>`;
+        return;
+      }
+      topUsers.forEach((user, index) => {
+        const rankItem = document.createElement('div');
+        rankItem.className = 'flex items-center justify-between p-2 bg-white bg-opacity-10 rounded-lg text-white';
+        rankItem.innerHTML = `
+          <div class="flex items-center">
+            <span class="w-6 h-6 bg-yellow-400 rounded-full flex items-center justify-center text-black text-xs font-bold mr-2">${index + 1}</span>
+            <span>${user.name}</span>
+          </div>
+          <div class="text-sm opacity-80 flex items-center gap-3">
+            <span><i class="fa-regular fa-star text-yellow-300"></i> ${(user.rating||5).toFixed(1)}</span>
+            <span>${user.tradesCompleted || 0} completed</span>
+          </div>`;
+        leaderboardContainer.appendChild(rankItem);
+      });
+    }
+
+    function renderBadges() {
+      badgesContainer.innerHTML = '';
+      badges.forEach(badge => {
+        const badgeEl = document.createElement('div');
+        badgeEl.className = `text-center p-2 rounded-lg ${badge.earned ? 'bg-yellow-400 bg-opacity-30 badge-earned' : 'bg-gray-400 bg-opacity-20'}`;
+        badgeEl.innerHTML = `<div class="text-2xl mb-1">${badge.icon}</div><div class="text-xs text-white">${badge.name}</div>`;
+        badgesContainer.appendChild(badgeEl);
+      });
+    }
+
+    function checkForBadge(badgeName) {
+      const badge = badges.find(b => b.name === badgeName);
+      if (badge && !badge.earned) {
+        badge.earned = true;
+        if (!currentUser.badges) currentUser.badges = [];
+        currentUser.badges.push(badgeName);
+        saveAll();
+        renderBadges();
+        alert(`🎉 Achievement unlocked! You earned the "${badgeName}" badge!`);
+      }
+    }
+
+    function updateStreak() {
+      const today = new Date().toDateString();
+      if (currentUser.lastTradeDate !== today) {
+        currentUser.streak = (currentUser.streak || 0) + 1;
+        currentUser.lastTradeDate = today;
+        saveAll();
+        if (currentUser.streak >= 7) { checkForBadge('Week Warrior'); }
+      }
+      streakCountEl.textContent = `${currentUser.streak} days`;
+      const progressWidth = Math.min((currentUser.streak / 7) * 100, 100);
+      document.querySelector('.progress-bar').style.width = `${progressWidth}%`;
+    }
+
+    // =========================
+    // Chat system
+    // =========================
+    function openChat(tradeId, partnerId) {
+      activeChatTrade = trades.find(t => t.id === tradeId);
+      if (!activeChatTrade) return;
+      const partner = findUser(partnerId);
+      chatAvatar.src = (partner && partner.avatar) || defaultAvatarFor(partner ? partner.name : 'Partner');
+      chatName.textContent = partner ? partner.name : 'Partner';
+      chatSubtitle.textContent = activeChatTrade ? `${activeChatTrade.offer} ↔ ${activeChatTrade.request}` : '';
+      renderChatThread();
+      chatModal.classList.remove('hidden');
+      chatModal.classList.add('flex');
+      setTimeout(() => chatInput.focus(), 50);
+    }
+
+    function closeChat() {
+      chatModal.classList.add('hidden');
+      chatModal.classList.remove('flex');
+      activeChatTrade = null;
+    }
+
+    function renderChatThread() {
+      const thread = chats[activeChatTrade.id] || [];
+      chatThread.innerHTML = '';
+      thread.forEach(msg => {
+        const isMine = msg.fromId === currentUser.id;
+        const row = document.createElement('div');
+        row.className = `flex ${isMine ? 'justify-end' : 'justify-start'}`;
+        row.innerHTML = `<div class="max-w-[75%] ${isMine ? 'bg-indigo-600 text-white' : 'bg-white text-gray-800'} px-3 py-2 rounded-2xl shadow">${msg.text}</div>`;
+        chatThread.appendChild(row);
+      });
+      chatThread.scrollTop = chatThread.scrollHeight;
+    }
+
+    function sendChatMessage() {
+  if (!activeChatTrade) return;
+  const text = chatInput.value.trim();
+  if (!text) return;
+  if (!chats[activeChatTrade.id]) chats[activeChatTrade.id] = [];
+
+  const msg = { fromId: currentUser.id, text, ts: Date.now() };
+  chats[activeChatTrade.id].push(msg);
+  chatInput.value = '';
+  saveAll();
+  renderChatThread();
+
+  // 🔔 Notify partner if not in chat
+  const trade = activeChatTrade;
+  const partnerId = currentUser.id === trade.userId ? trade.acceptedBy : trade.userId;
+  if (partnerId) {
+    const partner = findUser(partnerId);
+    if (partner && partner.id !== currentUser.id) {
+      // Only show toast if partner is not the sender
+      if (!chatModal.classList.contains('flex')) {
+        showToast(`💬 New message from ${currentUser.name}`, 'fa-message');
+      }
+    }
+  }
+}
+
+
+    // =========================
+    // Profile modal
+    // =========================
+    function openProfile() {
+      profileAvatar.src = currentUser.avatar || defaultAvatarFor(currentUser.name);
+      profileName.value = currentUser.name;
+      profileEmail.value = currentUser.email;
+      profileTimezone.value = currentUser.timezone || '';
+      profileHeadline.value = currentUser.headline || '';
+      profileBio.value = currentUser.bio || '';
+      profileAvatarUrl.value = '';
+      profileAvatarFile.value = '';
+      profileModal.classList.remove('hidden');
+      profileModal.classList.add('flex');
+    }
+    function closeProfile() { profileModal.classList.add('hidden'); profileModal.classList.remove('flex'); }
+
+    function saveProfile() {
+      currentUser.name = profileName.value.trim() || currentUser.name;
+      currentUser.timezone = profileTimezone.value.trim();
+      currentUser.headline = profileHeadline.value.trim();
+      currentUser.bio = profileBio.value.trim();
+      const url = profileAvatarUrl.value.trim();
+      if (url) currentUser.avatar = url;
+      const file = profileAvatarFile.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          currentUser.avatar = reader.result;
+          finalizeProfileSave();
+        };
+        reader.readAsDataURL(file);
+      } else {
+        finalizeProfileSave();
+      }
+    }
+    function finalizeProfileSave() {
+      // Update all trades by this user to reflect new avatar/name/rating
+      trades.forEach(t => { if (t.userId === currentUser.id) { t.userName = currentUser.name; t.userAvatar = currentUser.avatar; t.userRating = currentUser.rating; } });
+      saveAll();
+      updateUserStats();
+      renderTrades();
+      closeProfile();
+      showToast('Profile updated', 'fa-user');
+    }
+
+    // =========================
+    // Rating flow
+    // =========================
+    let tempRating = 0;
+    function openRate(partner) {
+      rateText.textContent = `How was your session with ${partner ? partner.name : 'your partner'}?`;
+      tempRating = 0;
+      rateStars.innerHTML = '';
+      for (let i=1;i<=5;i++) {
+        const btn = document.createElement('button');
+        btn.innerHTML = '<i class="fa-solid fa-star"></i>';
+        btn.className = 'text-3xl text-white/60 hover:text-yellow-300';
+        btn.onclick = () => setTempRating(i);
+        rateStars.appendChild(btn);
+      }
+      rateModal.classList.remove('hidden');
+      rateModal.classList.add('flex');
+    }
+    function setTempRating(val) {
+      tempRating = val;
+      [...rateStars.children].forEach((el, idx) => {
+        el.className = `text-3xl ${idx < val ? 'text-yellow-300' : 'text-white/60'}`;
+      });
+    }
+    function closeRate() { rateModal.classList.add('hidden'); rateModal.classList.remove('flex'); pendingRating = null; }
+
+    function submitRating() {
+      if (!pendingRating || tempRating === 0) { closeRate(); return; }
+      const partner = findUser(pendingRating.partnerId);
+      if (partner) {
+        partner.ratingTotal = (partner.ratingTotal || 0) + tempRating;
+        partner.ratingCount = (partner.ratingCount || 0) + 1;
+        partner.rating = partner.ratingTotal / partner.ratingCount;
+      }
+      // update cached ratings on their open trades
+      trades.forEach(t => { if (t.userId === partner.id) t.userRating = partner.rating; });
+      saveAll();
+      renderTrades();
+      renderLeaderboard();
+      showToast('Thanks for the rating!', 'fa-star');
+      closeRate();
+    }
+
+    // =========================
+    // Suggestions 
+    // =========================
+    function openSuggestions() {
+      const myHistory = (currentUser.history || []).map(h => `${h.description}`).join(' ').toLowerCase();
+      const interests = [];
+      if (myHistory.includes('spanish')) interests.push('Languages');
+      if (myHistory.includes('code') || myHistory.includes('coding')) interests.push('Coding');
+      if (myHistory.includes('design')) interests.push('Design');
+      if (interests.length === 0) interests.push('Coding','Languages');
+      const ideas = [
+        { offer: '30 min coding review', want: '20 min Spanish chat', cat: 'Coding' },
+        { offer: '20 min flashcards (Spanish A1)', want: '20 min HTML help', cat: 'Languages' },
+        { offer: 'Logo feedback (Figma)', want: 'Workout routine advice', cat: 'Design' }
+      ].filter(i => interests.includes(i.cat));
+      const picked = ideas[Math.floor(Math.random()*ideas.length)];
+      if (picked) {
+        document.getElementById('offer-input').value = picked.offer;
+        document.getElementById('offer-duration').value = parseInt(picked.offer);
+        document.getElementById('request-input').value = picked.want;
+        document.getElementById('request-duration').value = parseInt(picked.want);
+        document.getElementById('category-input').value = picked.cat;
+        showToast('Suggestion filled in the form', 'fa-wand-magic-sparkles');
+        scrollToCreate();
+      }
+    }
+
+    // =========================
+    // Enhance available/accepted trade visibility for participants
+    // =========================
+    // Show your active accepted trades at top
+    const originalRenderTrades = renderTrades;
+    renderTrades = function() {
+      tradesContainer.innerHTML = '';
+      // Active trades for you (accepted or created by you and accepted by someone) not completed
+      const activeForYou = trades.filter(t => (t.acceptedBy === currentUser.id || t.userId === currentUser.id) && t.status === 'accepted' && !t.completed);
+      if (activeForYou.length) {
+        const section = document.createElement('div');
+        section.className = 'mb-4';
+        section.innerHTML = '<h3 class="text-white font-semibold mb-2">Your Active Trades</h3>';
+        activeForYou.forEach(trade => {
+          const partnerId = currentUser.id === trade.userId ? trade.acceptedBy : trade.userId;
+          const partner = findUser(partnerId) || { name: 'Partner', avatar: defaultAvatarFor('P') };
+          const card = document.createElement('div');
+          card.className = 'bg-white rounded-lg p-4 mb-3';
+          card.innerHTML = `
+            <div class="flex justify-between items-start mb-2">
+              <div class="flex items-start gap-3">
+                <img src="${partner.avatar}" class="w-10 h-10 rounded-full object-cover border" />
+                <div>
+                  <div class="font-semibold">${partner.name}</div>
+                  <div class="text-xs text-gray-600">${trade.offer} ↔ ${trade.request}</div>
+                </div>
+              </div>
+              <span class="bg-indigo-100 text-indigo-700 text-xs px-2 py-1 rounded">In progress</span>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="openChat('${trade.id}','${partnerId}')" class="px-3 py-2 rounded-lg border text-gray-700"><i class="fa-regular fa-message mr-1"></i>Chat</button>
+              <button onclick="markComplete('${trade.id}')" class="btn-secondary text-white px-3 py-2 rounded-lg"><i class="fa-solid fa-check mr-1"></i>Mark complete</button>
+            </div>`;
+          section.appendChild(card);
+        });
+        tradesContainer.appendChild(section);
+      }
+      // Then normal available trades list using existing filtering
+      originalRenderTrades();
+    }
+    // Simple splash logic
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      document.getElementById('splash').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+    }, 1500); // splash duration 1.5s
+  });
+
+    // =========================
+    // Streak logic (unchanged except badge hook)
+    // =========================
+
+    // =========================
+    // Init
+    // =========================
+    initApp();
+    showLoginForm();
+
+    if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/service-worker.js")
+    .then(() => console.log("✅ Service Worker registered"))
+    .catch(err => console.error("❌ SW registration failed:", err));
+}
+
+</script>
+</body>
+</html>
